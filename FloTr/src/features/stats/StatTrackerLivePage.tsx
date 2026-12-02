@@ -400,182 +400,356 @@ export function StatTrackerLivePage() {
         </div>
       )}
 
-      {/* Match scoreboard */}
-      {isMatch && (
-        <Card className="mb-3 border-2 border-sky-200">
-          <CardContent className="px-4 py-3">
-            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-              <div className="text-center">
-                <p className="truncate text-sm font-semibold text-gray-700">
-                  {tracker.teamName ?? 'My'}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => scoreMutation.mutate('home')}
-                  disabled={scoreMutation.isPending}
-                  className="mt-1 inline-flex h-14 w-20 items-center justify-center rounded-xl border-2 border-sky-200 bg-white text-3xl font-bold tabular-nums text-sky-700 transition active:scale-[0.96] hover:border-sky-400 hover:bg-sky-50"
-                  title={t('stats.scoreBtnTitle')}
-                >
-                  {tracker.homeScore}
-                </button>
-              </div>
-              <div className="text-2xl font-light text-gray-400">:</div>
-              <div className="text-center">
-                <p className="truncate text-sm font-semibold text-gray-700">
-                  {tracker.opponentName?.trim()
-                    ? tracker.opponentName
-                    : t('stats.opponentFallback')}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => scoreMutation.mutate('away')}
-                  disabled={scoreMutation.isPending}
-                  className="mt-1 inline-flex h-14 w-20 items-center justify-center rounded-xl border-2 border-rose-200 bg-white text-3xl font-bold tabular-nums text-rose-700 transition active:scale-[0.96] hover:border-rose-400 hover:bg-rose-50"
-                  title={t('stats.scoreBtnTitle')}
-                >
-                  {tracker.awayScore}
-                </button>
-              </div>
-            </div>
-
-            {/* Period selector */}
-            {periodCount !== null && (
-              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-2 text-xs text-gray-600">
-                <span className="font-medium uppercase tracking-wide text-gray-500">
-                  {t('stats.partLabel')}
-                </span>
-                {periodCount === 1 ? (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      matchMutation.mutate({ currentPeriod: currentPeriod === 1 ? null : 1 })
-                    }
-                    className={`rounded-md px-2 py-1 ${
-                      currentPeriod === 1
-                        ? 'bg-sky-500 text-white'
-                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                    }`}
-                  >
-                    {t('stats.match')}
-                  </button>
-                ) : (
-                  Array.from({ length: periodCount }, (_, i) => i + 1).map((p) => (
+      {/* Phone held sideways (short-landscape): scoreboard + undo stay pinned on the left, the
+          players scroll on the right. Everywhere else the wrappers are inert (`contents`/block). */}
+      <div className="short-landscape:flex short-landscape:items-start short-landscape:gap-3">
+        <div className="contents short-landscape:sticky short-landscape:-top-4 short-landscape:block short-landscape:w-72 short-landscape:shrink-0">
+          {/* Match scoreboard */}
+          {isMatch && (
+            <Card className="mb-3 border-2 border-sky-200">
+              <CardContent className="px-4 py-3 short-landscape:py-2">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+                  <div className="text-center">
+                    <p className="truncate text-sm font-semibold text-gray-700">
+                      {tracker.teamName ?? 'My'}
+                    </p>
                     <button
-                      key={p}
                       type="button"
-                      onClick={() =>
-                        matchMutation.mutate({ currentPeriod: currentPeriod === p ? null : p })
-                      }
-                      className={`rounded-md px-2 py-1 ${
-                        currentPeriod === p
-                          ? 'bg-sky-500 text-white'
-                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                      }`}
+                      onClick={() => scoreMutation.mutate('home')}
+                      disabled={scoreMutation.isPending}
+                      className="mt-1 inline-flex h-14 w-20 items-center justify-center rounded-xl border-2 border-sky-200 bg-white text-3xl font-bold short-landscape:h-10 short-landscape:w-16 short-landscape:text-2xl tabular-nums text-sky-700 transition active:scale-[0.96] hover:border-sky-400 hover:bg-sky-50"
+                      title={t('stats.scoreBtnTitle')}
                     >
-                      {p}.
-                      {periodCount === 2
-                        ? ` ${t('stats.partHalf')}`
-                        : periodCount === 3
-                          ? ` ${t('stats.partThird')}`
-                          : ` ${t('stats.partQuarter')}`}
+                      {tracker.homeScore}
                     </button>
-                  ))
-                )}
-                {tracker.matchPartDurationMinutes && (
-                  <span className="ml-auto text-gray-500">
-                    {periodCount > 1
-                      ? t('stats.minPerPart', { n: tracker.matchPartDurationMinutes })
-                      : `${tracker.matchPartDurationMinutes} min`}
-                  </span>
-                )}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      )}
+                  </div>
+                  <div className="text-2xl font-light text-gray-400">:</div>
+                  <div className="text-center">
+                    <p className="truncate text-sm font-semibold text-gray-700">
+                      {tracker.opponentName?.trim()
+                        ? tracker.opponentName
+                        : t('stats.opponentFallback')}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => scoreMutation.mutate('away')}
+                      disabled={scoreMutation.isPending}
+                      className="mt-1 inline-flex h-14 w-20 items-center justify-center rounded-xl border-2 border-rose-200 bg-white text-3xl font-bold short-landscape:h-10 short-landscape:w-16 short-landscape:text-2xl tabular-nums text-rose-700 transition active:scale-[0.96] hover:border-rose-400 hover:bg-rose-50"
+                      title={t('stats.scoreBtnTitle')}
+                    >
+                      {tracker.awayScore}
+                    </button>
+                  </div>
+                </div>
 
-      {/* Sticky undo bar — solid background, own stacking layer, so it never gets in the
+                {/* Period selector */}
+                {periodCount !== null && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-2 text-xs text-gray-600">
+                    <span className="font-medium uppercase tracking-wide text-gray-500">
+                      {t('stats.partLabel')}
+                    </span>
+                    {periodCount === 1 ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          matchMutation.mutate({ currentPeriod: currentPeriod === 1 ? null : 1 })
+                        }
+                        className={`rounded-md px-2 py-1 ${
+                          currentPeriod === 1
+                            ? 'bg-sky-500 text-white'
+                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        }`}
+                      >
+                        {t('stats.match')}
+                      </button>
+                    ) : (
+                      Array.from({ length: periodCount }, (_, i) => i + 1).map((p) => (
+                        <button
+                          key={p}
+                          type="button"
+                          onClick={() =>
+                            matchMutation.mutate({ currentPeriod: currentPeriod === p ? null : p })
+                          }
+                          className={`rounded-md px-2 py-1 ${
+                            currentPeriod === p
+                              ? 'bg-sky-500 text-white'
+                              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                          }`}
+                        >
+                          {p}.
+                          {periodCount === 2
+                            ? ` ${t('stats.partHalf')}`
+                            : periodCount === 3
+                              ? ` ${t('stats.partThird')}`
+                              : ` ${t('stats.partQuarter')}`}
+                        </button>
+                      ))
+                    )}
+                    {tracker.matchPartDurationMinutes && (
+                      <span className="ml-auto text-gray-500">
+                        {periodCount > 1
+                          ? t('stats.minPerPart', { n: tracker.matchPartDurationMinutes })
+                          : `${tracker.matchPartDurationMinutes} min`}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Sticky undo bar — solid background, own stacking layer, so it never gets in the
           way of (or is drawn over by) the table's own sticky header below it. */}
-      <div className="sticky top-0 z-20 mb-3 flex items-center justify-end rounded-lg border border-gray-200 bg-white px-3 py-2 shadow-sm">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => undoMutation.mutate()}
-          disabled={!lastEntry || undoMutation.isPending}
-        >
-          <Undo2 className="h-4 w-4" />
-          {lastActionLabel ? `${t('common.back')}: ${lastActionLabel}` : t('common.back')}
-        </Button>
-      </div>
+          <div className="sticky -top-4 z-20 mb-3 flex items-center justify-end rounded-lg border border-gray-200 bg-white px-3 py-2 shadow-sm lg:-top-6 short-landscape:static">
+            <Button
+              variant="outline"
+              size="sm"
+              className="min-w-0 max-w-full"
+              onClick={() => undoMutation.mutate()}
+              disabled={!lastEntry || undoMutation.isPending}
+            >
+              <Undo2 className="h-4 w-4" />
+              <span className="truncate">
+                {lastActionLabel ? `${t('common.back')}: ${lastActionLabel}` : t('common.back')}
+              </span>
+            </Button>
+          </div>
+        </div>
 
-      {/* Unified table */}
-      <Card>
-        <CardContent className="px-2 py-2 sm:px-3 sm:py-3">
-          {/* Bounded, self-scrolling area: `overflow-x-auto` alone would make this div the
+        {/* Unified table */}
+        <Card className="short-landscape:min-w-0 short-landscape:flex-1">
+          <CardContent className="px-2 py-2 sm:px-3 sm:py-3">
+            {/* Bounded, self-scrolling area: `overflow-x-auto` alone would make this div the
               sticky containing block without it ever actually scrolling vertically, so the
               header row could never stick to the page. Capping the height and letting it
               scroll both ways makes the sticky header below work for real. */}
-          <div className="max-h-[65vh] overflow-auto">
-            <table className="w-full">
-              <colgroup>
-                <col className="w-[180px]" />
-                {sortedMetrics.map((m) => (
-                  <col key={m.id} className="w-[72px]" />
-                ))}
-              </colgroup>
-              <thead>
-                <tr className="text-left text-[11px] font-medium uppercase tracking-wide text-gray-500">
-                  <th className="sticky top-0 z-10 border-b border-gray-200 bg-white px-2 py-1.5">
-                    {t('common.player')} / {t('lineups.formation')}
-                  </th>
+            <div className="hidden max-h-[65vh] overflow-auto md:block short-landscape:hidden">
+              <table className="w-full">
+                <colgroup>
+                  <col className="w-[180px]" />
                   {sortedMetrics.map((m) => (
-                    <th
-                      key={m.id}
-                      className="sticky top-0 z-10 border-b border-gray-200 bg-white px-1 py-1.5 text-center"
-                    >
-                      {m.name}
-                      {m.isGoalkeeper && (
-                        <span className="ml-1 text-[9px] text-amber-600">(B)</span>
-                      )}
-                    </th>
+                    <col key={m.id} className="w-[72px]" />
                   ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row, idx) =>
-                  row.kind === 'header' ? (
-                    <SectionHeaderRow
-                      key={`h-${idx}`}
-                      title={row.title!}
-                      accent={row.accent!}
-                      metrics={sortedMetrics}
-                      bulkParticipants={row.bulkParticipants ?? []}
-                      showBulk={row.showBulk ?? false}
-                      onBulk={(ids, mid, delta) =>
-                        bulkEntryMutation.mutate({ participantIds: ids, metricId: mid, delta })
-                      }
-                      disabled={bulkEntryMutation.isPending}
-                    />
-                  ) : (
-                    <PlayerDataRow
-                      key={`p-${row.participant!.id}`}
-                      participant={row.participant!}
-                      metrics={sortedMetrics}
-                      forceGoalie={!!row.forceGoalie}
-                      getTotal={getTotal}
-                      onChange={(pid, mid, delta) =>
-                        addEntryMutation.mutate({ participantId: pid, metricId: mid, delta })
-                      }
-                      disabled={addEntryMutation.isPending}
-                      accent={row.rowAccent ?? 'gray'}
-                    />
-                  )
-                )}
-              </tbody>
-            </table>
+                </colgroup>
+                <thead>
+                  <tr className="text-left text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                    <th className="sticky top-0 z-10 border-b border-gray-200 bg-white px-2 py-1.5">
+                      {t('common.player')} / {t('lineups.formation')}
+                    </th>
+                    {sortedMetrics.map((m) => (
+                      <th
+                        key={m.id}
+                        className="sticky top-0 z-10 border-b border-gray-200 bg-white px-1 py-1.5 text-center"
+                      >
+                        {m.name}
+                        {m.isGoalkeeper && (
+                          <span className="ml-1 text-[9px] text-amber-600">(B)</span>
+                        )}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row, idx) =>
+                    row.kind === 'header' ? (
+                      <SectionHeaderRow
+                        key={`h-${idx}`}
+                        title={row.title!}
+                        accent={row.accent!}
+                        metrics={sortedMetrics}
+                        bulkParticipants={row.bulkParticipants ?? []}
+                        showBulk={row.showBulk ?? false}
+                        onBulk={(ids, mid, delta) =>
+                          bulkEntryMutation.mutate({ participantIds: ids, metricId: mid, delta })
+                        }
+                        disabled={bulkEntryMutation.isPending}
+                      />
+                    ) : (
+                      <PlayerDataRow
+                        key={`p-${row.participant!.id}`}
+                        participant={row.participant!}
+                        metrics={sortedMetrics}
+                        forceGoalie={!!row.forceGoalie}
+                        getTotal={getTotal}
+                        onChange={(pid, mid, delta) =>
+                          addEntryMutation.mutate({ participantId: pid, metricId: mid, delta })
+                        }
+                        disabled={addEntryMutation.isPending}
+                        accent={row.rowAccent ?? 'gray'}
+                      />
+                    )
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Phone layout: one card per player with a labelled button grid — the wide table would
+              hide most metrics behind a horizontal scroll. */}
+            <div className="space-y-2 md:hidden short-landscape:grid short-landscape:grid-cols-1 short-landscape:gap-2 short-landscape:space-y-0 short-landscape:min-[720px]:grid-cols-2">
+              {rows.map((row, idx) =>
+                row.kind === 'header' ? (
+                  <MobileSectionHeader
+                    key={`mh-${idx}`}
+                    title={row.title!}
+                    accent={row.accent!}
+                    metrics={sortedMetrics}
+                    bulkParticipants={row.bulkParticipants ?? []}
+                    showBulk={row.showBulk ?? false}
+                    onBulk={(ids, mid, delta) =>
+                      bulkEntryMutation.mutate({ participantIds: ids, metricId: mid, delta })
+                    }
+                    disabled={bulkEntryMutation.isPending}
+                  />
+                ) : (
+                  <MobilePlayerCard
+                    key={`mp-${row.participant!.id}`}
+                    participant={row.participant!}
+                    metrics={sortedMetrics}
+                    forceGoalie={!!row.forceGoalie}
+                    getTotal={getTotal}
+                    onChange={(pid, mid, delta) =>
+                      addEntryMutation.mutate({ participantId: pid, metricId: mid, delta })
+                    }
+                    disabled={addEntryMutation.isPending}
+                  />
+                )
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  )
+}
+
+function MobileSectionHeader({
+  title,
+  accent,
+  metrics,
+  bulkParticipants,
+  showBulk,
+  onBulk,
+  disabled,
+}: {
+  title: string
+  accent: string
+  metrics: StatTrackerMetricDto[]
+  bulkParticipants: StatTrackerParticipantDto[]
+  showBulk: boolean
+  onBulk: (participantIds: number[], metricId: number, delta: number) => void
+  disabled: boolean
+}) {
+  const { t } = useTranslation()
+  const c = accentClasses(accent)
+  const bulkMetrics = metrics
+    .map((m) => ({
+      m,
+      ids: bulkParticipants.filter((p) => !m.isGoalkeeper || p.role === 1).map((p) => p.id),
+    }))
+    .filter((x) => x.ids.length > 0)
+  return (
+    <div
+      className={`rounded-lg border-2 px-3 py-2 short-landscape:col-span-full ${c.bg} ${c.border}`}
+    >
+      <p className={`text-[12px] font-semibold uppercase tracking-wide ${c.text}`}>
+        {title}
+        <span className="ml-2 text-[10px] font-normal normal-case opacity-70">
+          {bulkParticipants.length}
+        </span>
+      </p>
+      {showBulk && bulkMetrics.length > 0 && (
+        <details className="mt-1">
+          <summary className={`cursor-pointer text-xs ${c.text}`}>{t('stats.bulkGroup')}</summary>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {bulkMetrics.map(({ m, ids }) => (
+              <div
+                key={m.id}
+                className="flex items-center justify-between gap-1 rounded-md bg-white/70 px-2 py-1"
+              >
+                <span className="min-w-0 truncate text-[11px] text-gray-700">{m.name}</span>
+                <BulkButtons
+                  isGoalie={m.isGoalkeeper}
+                  onPlus={() => onBulk(ids, m.id, 1)}
+                  onMinus={() => onBulk(ids, m.id, -1)}
+                  disabled={disabled}
+                />
+              </div>
+            ))}
           </div>
-        </CardContent>
-      </Card>
+        </details>
+      )}
+    </div>
+  )
+}
+
+function MobilePlayerCard({
+  participant,
+  metrics,
+  forceGoalie,
+  getTotal,
+  onChange,
+  disabled,
+}: {
+  participant: StatTrackerParticipantDto
+  metrics: StatTrackerMetricDto[]
+  forceGoalie: boolean
+  getTotal: (pid: number, mid: number) => number
+  onChange: (pid: number, mid: number, delta: number) => void
+  disabled: boolean
+}) {
+  const { t } = useTranslation()
+  const applicable = metrics.filter((m) => !m.isGoalkeeper || participant.role === 1 || forceGoalie)
+  return (
+    <div className="rounded-xl border border-gray-200 bg-white p-2">
+      <p className="mb-2 px-1 text-sm font-medium text-gray-900">
+        {formatFullName(participant.firstName, participant.lastName)}
+        {participant.role === 1 && (
+          <span className="ml-1 rounded bg-amber-100 px-1 py-0.5 align-middle text-[9px] font-medium text-amber-700">
+            B
+          </span>
+        )}
+      </p>
+      <div className="grid grid-cols-3 gap-2">
+        {applicable.map((m) => {
+          const count = getTotal(participant.id, m.id)
+          const tone = m.isGoalkeeper
+            ? 'border-amber-300 active:bg-amber-50'
+            : 'border-gray-200 active:bg-sky-50'
+          return (
+            <div key={m.id} className="relative">
+              <button
+                type="button"
+                onClick={() => onChange(participant.id, m.id, 1)}
+                disabled={disabled}
+                className={`flex min-h-[3.5rem] w-full flex-col items-center justify-center rounded-xl border-2 bg-white px-1 py-1.5 transition active:scale-[0.97] disabled:opacity-60 ${tone}`}
+              >
+                <span className="w-full truncate text-center text-[11px] leading-tight text-gray-500">
+                  {m.name}
+                </span>
+                <span className="mt-0.5 flex items-baseline gap-1">
+                  <span
+                    className={`text-base font-bold leading-none ${m.isGoalkeeper ? 'text-amber-700' : 'text-sky-700'}`}
+                  >
+                    +
+                  </span>
+                  <span className="text-xs tabular-nums text-gray-600">({count})</span>
+                </span>
+              </button>
+              {count > 0 && (
+                <button
+                  type="button"
+                  onClick={() => onChange(participant.id, m.id, -1)}
+                  disabled={disabled}
+                  title={t('stats.undoScoreTitle')}
+                  className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border border-gray-300 bg-white text-xs font-bold text-gray-500 shadow-sm disabled:opacity-40"
+                >
+                  −
+                </button>
+              )}
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }

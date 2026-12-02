@@ -2855,7 +2855,8 @@
     "partLabelHalf": "Halbzeit",
     "partLabelThird": "Drittel",
     "partLabelQuarter": "Viertel",
-    "partLabelGeneric": "Abschnitt"
+    "partLabelGeneric": "Abschnitt",
+    "bulkGroup": "Ganze Gruppe"
   },
   "pdf": {
     "title": "PDF-Einstellungen",

@@ -30,6 +30,8 @@ export default defineConfig(({ mode }) => {
           theme_color: '#0284c7',
           background_color: '#f9fafb',
           display: 'standalone',
+          // Explicitly allow both portrait and landscape (e.g. stat tracker used sideways).
+          orientation: 'any',
           scope: base,
           start_url: base,
           // Relative srcs resolve against the manifest URL, so they work under any base.

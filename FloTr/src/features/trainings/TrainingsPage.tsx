@@ -623,7 +623,7 @@ export function TrainingsPage() {
         title={t('trainings.title')}
         description={t('trainings.description')}
         action={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap justify-start gap-2 sm:justify-end [&_button]:whitespace-nowrap">
             {isAdmin && (
               <Button
                 size="sm"
@@ -988,7 +988,7 @@ export function TrainingsPage() {
                       {t('trainings.noGroupTrainings')}
                     </div>
                   ) : viewMode === 'grid' ? (
-                    <div className="grid grid-cols-[repeat(auto-fill,14rem)] justify-center gap-2 sm:justify-start">
+                    <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-[repeat(auto-fill,14rem)] min-[420px]:justify-center sm:justify-start">
                       {sectionTrainings.map((training) => renderCard(training, keyPrefix))}
                     </div>
                   ) : (
@@ -1026,7 +1026,7 @@ export function TrainingsPage() {
           }
         />
       ) : viewMode === 'grid' ? (
-        <div className="grid grid-cols-[repeat(auto-fill,14rem)] justify-center gap-2 sm:justify-start">
+        <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-[repeat(auto-fill,14rem)] min-[420px]:justify-center sm:justify-start">
           {filteredTrainings.map((training) => renderCard(training, ''))}
         </div>
       ) : (

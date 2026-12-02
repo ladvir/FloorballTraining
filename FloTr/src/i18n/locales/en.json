@@ -2855,7 +2855,8 @@
     "partLabelHalf": "half",
     "partLabelThird": "third",
     "partLabelQuarter": "quarter",
-    "partLabelGeneric": "period"
+    "partLabelGeneric": "period",
+    "bulkGroup": "Whole group"
   },
   "pdf": {
     "title": "PDF Settings",

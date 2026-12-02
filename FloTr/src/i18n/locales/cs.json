@@ -2859,7 +2859,8 @@
     "partLabelHalf": "poločas",
     "partLabelThird": "třetina",
     "partLabelQuarter": "čtvrtina",
-    "partLabelGeneric": "část"
+    "partLabelGeneric": "část",
+    "bulkGroup": "Hromadně pro skupinu"
   },
   "pdf": {
     "title": "Nastavení PDF",

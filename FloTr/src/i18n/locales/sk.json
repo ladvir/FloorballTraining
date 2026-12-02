@@ -2858,7 +2858,8 @@
     "partLabelHalf": "polčas",
     "partLabelThird": "tretina",
     "partLabelQuarter": "štvrtina",
-    "partLabelGeneric": "časť"
+    "partLabelGeneric": "časť",
+    "bulkGroup": "Hromadne pre skupinu"
   },
   "pdf": {
     "title": "Nastavenia PDF",

@@ -987,7 +987,7 @@ export function ActivityFormPage() {
                 className="whitespace-nowrap"
               >
                 <ListPlus className="h-3.5 w-3.5" />
-                {t('activities.selectForTraining')}
+                <span className="sr-only sm:not-sr-only">{t('activities.selectForTraining')}</span>
               </Button>
               <Button
                 type="button"
@@ -999,7 +999,7 @@ export function ActivityFormPage() {
                 className="whitespace-nowrap"
               >
                 <Copy className="h-3.5 w-3.5" />
-                {t('activities.copy')}
+                <span className="sr-only sm:not-sr-only">{t('activities.copy')}</span>
               </Button>
               <HideForGuest>
                 <Button
@@ -1011,7 +1011,7 @@ export function ActivityFormPage() {
                   className="whitespace-nowrap"
                 >
                   <FileDown className="h-3.5 w-3.5" />
-                  PDF
+                  <span className="sr-only sm:not-sr-only">PDF</span>
                 </Button>
               </HideForGuest>
               {isAdmin && !isForeign && (
@@ -1027,7 +1027,7 @@ export function ActivityFormPage() {
                   className="whitespace-nowrap text-red-600 hover:bg-red-50 border-red-200"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  {t('common.delete')}
+                  <span className="sr-only sm:not-sr-only">{t('common.delete')}</span>
                 </Button>
               )}
               <button
@@ -1046,7 +1046,9 @@ export function ActivityFormPage() {
                 ) : (
                   <AlertTriangle className="h-3.5 w-3.5" />
                 )}
-                {isComplete ? t('activities.statusCompleteFem') : t('activities.statusDraftFem')}
+                <span className="sr-only sm:not-sr-only">
+                  {isComplete ? t('activities.statusCompleteFem') : t('activities.statusDraftFem')}
+                </span>
               </button>
             </>
           )}
@@ -1058,10 +1060,10 @@ export function ActivityFormPage() {
             className="whitespace-nowrap"
           >
             <HelpCircle className="h-3.5 w-3.5" />
-            {t('common.help')}
+            <span className="sr-only sm:not-sr-only">{t('common.help')}</span>
           </Button>
 
-          <div className="h-5 w-px bg-gray-200" />
+          <div className="hidden h-5 w-px bg-gray-200 sm:block" />
 
           <Button
             type="button"

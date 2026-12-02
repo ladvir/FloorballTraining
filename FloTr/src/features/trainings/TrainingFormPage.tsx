@@ -331,11 +331,13 @@ function ActivityPicker({
   onChange,
   activities,
   newActivityDefaults,
+  className = '',
 }: {
   value: number | null | undefined
   onChange: (id: number | null) => void
   activities: ActivityDto[]
   newActivityDefaults?: { personsMax?: number; durationMax?: number }
+  className?: string
 }) {
   const { t } = useTranslation()
   const [search, setSearch] = useState('')
@@ -380,7 +382,7 @@ function ActivityPicker({
     trimmed.length > 0 && !activities.some((a) => a.name.toLowerCase() === trimmed.toLowerCase())
 
   return (
-    <div ref={ref} className="relative flex-1">
+    <div ref={ref} className={`relative min-w-0 flex-1 ${className}`}>
       <button
         type="button"
         onClick={() => {
@@ -646,8 +648,8 @@ function SortablePartRow({
         >
           <GripVertical className="h-5 w-5" />
         </button>
-        <div className="flex flex-1 gap-2">
-          <div className="flex-1">
+        <div className="flex min-w-0 flex-1 gap-2">
+          <div className="min-w-0 flex-1">
             <Input
               placeholder={t('trainings.formPartName')}
               error={
@@ -658,7 +660,7 @@ function SortablePartRow({
               {...register(`trainingParts.${index}.name`)}
             />
           </div>
-          <div className="w-24">
+          <div className="w-20 shrink-0 sm:w-24">
             <Input
               placeholder="min"
               type="number"
@@ -683,7 +685,7 @@ function SortablePartRow({
       </div>
 
       {/* Groups */}
-      <div className="space-y-1.5 border-t border-gray-100 px-3 pb-2 pt-2 ml-7">
+      <div className="space-y-1.5 border-t border-gray-100 px-3 pb-2 pt-2 ml-2 sm:ml-7">
         {groupFields.map((gField, gIndex) => {
           const activityId = groupValues?.[gIndex]?.activityId
           const activityName =
@@ -712,7 +714,7 @@ function SortablePartRow({
 
           return (
             <div key={gField.id} className="space-y-1">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 {hasMultiple && (
                   <span className="w-5 flex-shrink-0 text-center text-xs font-medium text-gray-400">
                     {String.fromCharCode(65 + gIndex)}
@@ -724,6 +726,11 @@ function SortablePartRow({
                   name={`trainingParts.${index}.trainingGroups.${gIndex}.activityId` as any}
                   render={({ field }) => (
                     <ActivityPicker
+                      className={
+                        hasMultiple
+                          ? 'basis-[calc(100%-1.75rem)] sm:basis-0'
+                          : 'basis-full sm:basis-0'
+                      }
                       value={field.value as number | null | undefined}
                       onChange={(actId) => {
                         field.onChange(actId)
@@ -744,7 +751,7 @@ function SortablePartRow({
                       type="button"
                       title={t('trainings.formViewActivity')}
                       onClick={() => onViewActivity(activityId)}
-                      className="flex-shrink-0 rounded p-1 text-gray-400 hover:bg-sky-50 hover:text-sky-600"
+                      className="flex-shrink-0 rounded p-2 sm:p-1 text-gray-400 hover:bg-sky-50 hover:text-sky-600"
                     >
                       <Eye className="h-3.5 w-3.5" />
                     </button>
@@ -752,7 +759,7 @@ function SortablePartRow({
                       type="button"
                       title={t('trainings.formEditActivity')}
                       onClick={() => onEditActivity(activityId)}
-                      className="flex-shrink-0 rounded p-1 text-gray-400 hover:bg-amber-50 hover:text-amber-600"
+                      className="flex-shrink-0 rounded p-2 sm:p-1 text-gray-400 hover:bg-amber-50 hover:text-amber-600"
                     >
                       <SquarePen className="h-3.5 w-3.5" />
                     </button>
@@ -762,7 +769,7 @@ function SortablePartRow({
                   type="button"
                   title={t('trainings.formDrawActivity')}
                   onClick={() => onDrawActivity(index, gIndex)}
-                  className="flex-shrink-0 rounded p-1 text-gray-400 hover:bg-sky-50 hover:text-sky-600"
+                  className="flex-shrink-0 rounded p-2 sm:p-1 text-gray-400 hover:bg-sky-50 hover:text-sky-600"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                 </button>
@@ -771,7 +778,7 @@ function SortablePartRow({
                     type="button"
                     title={t('ai.groupPicker.buttonTitle')}
                     onClick={() => setAiGroupIndex(gIndex)}
-                    className="flex-shrink-0 rounded p-1 text-gray-400 hover:bg-violet-50 hover:text-violet-600"
+                    className="flex-shrink-0 rounded p-2 sm:p-1 text-gray-400 hover:bg-violet-50 hover:text-violet-600"
                   >
                     <Sparkles className="h-3.5 w-3.5" />
                   </button>
@@ -781,7 +788,7 @@ function SortablePartRow({
                     type="button"
                     title={t('trainings.formUseAsPartNameTitle', { name: activityName })}
                     onClick={() => setValue(`trainingParts.${index}.name`, activityName)}
-                    className="flex-shrink-0 rounded px-1.5 py-1 text-xs text-gray-400 hover:bg-sky-50 hover:text-sky-600"
+                    className="flex-shrink-0 rounded px-2 py-1.5 text-xs sm:px-1.5 sm:py-1 text-gray-400 hover:bg-sky-50 hover:text-sky-600"
                   >
                     {t('trainings.formUseAsPartName')}
                   </button>
@@ -790,7 +797,7 @@ function SortablePartRow({
                   <button
                     type="button"
                     onClick={() => removeGroup(gIndex)}
-                    className="flex-shrink-0 rounded p-1 text-gray-300 hover:bg-red-50 hover:text-red-500"
+                    className="flex-shrink-0 rounded p-2 sm:p-1 text-gray-300 hover:bg-red-50 hover:text-red-500"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -1870,7 +1877,7 @@ export function TrainingFormPage() {
   return (
     <div>
       {/* Header */}
-      <div className="sticky -top-4 z-20 -mx-4 -mt-4 mb-6 space-y-3 border-b border-gray-200 bg-gray-50 px-4 pb-3 pt-4 lg:-top-6 lg:-mx-6 lg:-mt-6 lg:px-6 lg:pt-6">
+      <div className="z-20 -mx-4 -mt-4 mb-6 space-y-3 border-b border-gray-200 bg-gray-50 px-4 pb-3 pt-4 sm:sticky sm:-top-4 lg:-top-6 lg:-mx-6 lg:-mt-6 lg:px-6 lg:pt-6">
         {/* Title row */}
         <div className="flex items-center gap-2 min-w-0">
           <button
@@ -1928,7 +1935,9 @@ export function TrainingFormPage() {
                 className="whitespace-nowrap"
               >
                 <LayoutTemplate className="h-3.5 w-3.5" />
-                {t('trainingTemplates.insertFromTemplate')}
+                <span className="sr-only sm:not-sr-only">
+                  {t('trainingTemplates.insertFromTemplate')}
+                </span>
               </Button>
               <Button
                 type="button"
@@ -1939,7 +1948,7 @@ export function TrainingFormPage() {
                 className="whitespace-nowrap"
               >
                 <LayoutTemplate className="h-3.5 w-3.5" />
-                {t('trainingTemplates.saveAsShort')}
+                <span className="sr-only sm:not-sr-only">{t('trainingTemplates.saveAsShort')}</span>
               </Button>
             </>
           )}
@@ -1953,7 +1962,7 @@ export function TrainingFormPage() {
                 className="whitespace-nowrap"
               >
                 <Eye className="h-3.5 w-3.5" />
-                {t('trainings.formPreview')}
+                <span className="sr-only sm:not-sr-only">{t('trainings.formPreview')}</span>
               </Button>
               <Button
                 type="button"
@@ -1963,7 +1972,7 @@ export function TrainingFormPage() {
                 className="whitespace-nowrap"
               >
                 <CalendarPlus className="h-3.5 w-3.5" />
-                {t('trainings.schedule')}
+                <span className="sr-only sm:not-sr-only">{t('trainings.schedule')}</span>
               </Button>
               <HideForGuest>
                 <Button
@@ -1975,7 +1984,7 @@ export function TrainingFormPage() {
                   className="whitespace-nowrap"
                 >
                   <FileDown className="h-3.5 w-3.5" />
-                  PDF
+                  <span className="sr-only sm:not-sr-only">PDF</span>
                 </Button>
               </HideForGuest>
               {isCoach && (
@@ -1989,7 +1998,7 @@ export function TrainingFormPage() {
                   className="whitespace-nowrap"
                 >
                   <Copy className="h-3.5 w-3.5" />
-                  {t('common.copy')}
+                  <span className="sr-only sm:not-sr-only">{t('common.copy')}</span>
                 </Button>
               )}
               {isCoach && (existingTraining?.trainingParts?.length ?? 0) > 0 && (
@@ -2006,7 +2015,7 @@ export function TrainingFormPage() {
                   className="whitespace-nowrap"
                 >
                   <PlayCircle className="h-3.5 w-3.5" />
-                  {t('liveTraining.start')}
+                  <span className="sr-only sm:not-sr-only">{t('liveTraining.start')}</span>
                 </Button>
               )}
               {isAdmin && !isForeign && (
@@ -2022,7 +2031,7 @@ export function TrainingFormPage() {
                   className="whitespace-nowrap text-red-600 hover:bg-red-50 border-red-200"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
-                  {t('common.delete')}
+                  <span className="sr-only sm:not-sr-only">{t('common.delete')}</span>
                 </Button>
               )}
             </>
@@ -2044,15 +2053,19 @@ export function TrainingFormPage() {
               ) : (
                 <AlertTriangle className="h-3.5 w-3.5" />
               )}
-              {isComplete ? t('trainings.statusComplete') : t('trainings.statusDraft')}
+              <span className="sr-only sm:not-sr-only">
+                {isComplete ? t('trainings.statusComplete') : t('trainings.statusDraft')}
+              </span>
             </button>
           ) : isComplete ? (
             <span className="flex items-center gap-1 whitespace-nowrap rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
-              <CheckCircle className="h-3.5 w-3.5" /> {t('trainings.statusComplete')}
+              <CheckCircle className="h-3.5 w-3.5" />{' '}
+              <span className="sr-only sm:not-sr-only">{t('trainings.statusComplete')}</span>
             </span>
           ) : (
             <span className="flex items-center gap-1 whitespace-nowrap rounded-full bg-yellow-50 px-3 py-1 text-xs font-medium text-yellow-700">
-              <AlertTriangle className="h-3.5 w-3.5" /> {t('trainings.statusDraft')}
+              <AlertTriangle className="h-3.5 w-3.5" />{' '}
+              <span className="sr-only sm:not-sr-only">{t('trainings.statusDraft')}</span>
             </span>
           )}
           <Button
@@ -2063,10 +2076,10 @@ export function TrainingFormPage() {
             className="whitespace-nowrap"
           >
             <HelpCircle className="h-3.5 w-3.5" />
-            {t('common.help')}
+            <span className="sr-only sm:not-sr-only">{t('common.help')}</span>
           </Button>
 
-          <div className="h-5 w-px bg-gray-200" />
+          <div className="hidden h-5 w-px bg-gray-200 sm:block" />
 
           <Button
             type="button"
@@ -2122,7 +2135,7 @@ export function TrainingFormPage() {
           <CardContent className="space-y-4 py-4">
             <div>
               <div className="flex items-end gap-2">
-                <div className="flex-1">
+                <div className="min-w-0 flex-1">
                   <Input
                     label={t('trainings.formTitle')}
                     placeholder={t('trainings.formTitlePlaceholder')}
@@ -2350,7 +2363,7 @@ export function TrainingFormPage() {
         {/* Parts */}
         <Card>
           <CardContent className="py-4">
-            <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-sm font-medium text-gray-700">{t('trainings.formParts')}</p>
                 {watchedParts.length > 0 && (
@@ -2359,7 +2372,7 @@ export function TrainingFormPage() {
                   </p>
                 )}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {showImages && (
                   <button
                     type="button"

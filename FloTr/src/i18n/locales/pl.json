@@ -2861,7 +2861,8 @@
     "partLabelHalf": "połowa",
     "partLabelThird": "tercja",
     "partLabelQuarter": "kwarta",
-    "partLabelGeneric": "część"
+    "partLabelGeneric": "część",
+    "bulkGroup": "Cała grupa"
   },
   "pdf": {
     "title": "Ustawienia PDF",

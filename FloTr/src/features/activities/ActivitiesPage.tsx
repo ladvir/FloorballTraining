@@ -793,7 +793,7 @@ export function ActivitiesPage() {
           title={t('activities.pageTitle')}
           description={t('activities.pageDescription')}
           action={
-            <div className="flex gap-2">
+            <div className="flex flex-wrap justify-start gap-2 sm:justify-end [&_button]:whitespace-nowrap">
               {isAdmin && (
                 <Button
                   size="sm"
@@ -1169,7 +1169,7 @@ export function ActivitiesPage() {
                         {t('activities.noActivities')}
                       </div>
                     ) : viewMode === 'grid' ? (
-                      <div className="grid grid-cols-[repeat(auto-fill,12rem)] justify-center gap-2 sm:justify-start">
+                      <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-[repeat(auto-fill,12rem)] min-[420px]:justify-center sm:justify-start">
                         {sectionActivities.map((activity) => (
                           <DraggableActivityCard
                             key={activity.id}
@@ -1270,7 +1270,7 @@ export function ActivitiesPage() {
             }
           />
         ) : viewMode === 'grid' ? (
-          <div className="grid grid-cols-[repeat(auto-fill,12rem)] justify-center gap-2 sm:justify-start">
+          <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-[repeat(auto-fill,12rem)] min-[420px]:justify-center sm:justify-start">
             {filteredActivities.map((activity) => (
               <DraggableActivityCard
                 key={activity.id}
