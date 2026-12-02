@@ -515,7 +515,7 @@ export function ActivitiesPage() {
     { value: 'duration-asc', label: t('activities.sortByDurationAsc') },
     { value: 'duration-desc', label: t('activities.sortByDurationDesc') },
   ]
-  const { isAdmin, user, activeClubId, isGuest } = useAuthStore()
+  const { isAdmin, isCoach, user, activeClubId, isGuest } = useAuthStore()
 
   // AI import entry is shown only when AI is enabled and a credential resolves.
   const { data: aiStatus } = useQuery({
@@ -729,8 +729,9 @@ export function ActivitiesPage() {
     }
   }, [])
 
+  // Any coach may open the editor; a non-author's save becomes their own copy (confirmed in the form).
   const canEdit = (a: ActivityDto) =>
-    a.canEdit ?? (isAdmin || (!!user && a.createdByUserId === user.id))
+    isCoach || (a.canEdit ?? (isAdmin || (!!user && a.createdByUserId === user.id)))
   const hasFilters =
     searchText ||
     selectedTagIds.length > 0 ||

@@ -5,6 +5,9 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useMutation } from '@tanstack/react-query'
 import { activitiesApi } from '../../../api/activities.api'
+import { useAuthStore } from '../../../store/authStore'
+import { useConfirm } from '../../../store/confirmStore'
+import { isForeignItem } from '../../../utils/foreignItem'
 import type { ActivityDto } from '../../../types/domain.types'
 import { AnimatedSvgPlayer } from '../../shared/AnimatedSvgPlayer'
 import './styles.css'
@@ -134,6 +137,8 @@ const DrawingComponentInner = ({
   onDirtyChange?: (dirty: boolean) => void
 }) => {
   const { t } = useTranslation()
+  const { isAdmin, user } = useAuthStore()
+  const confirm = useConfirm()
   const svgCanvasRef = useRef<SVGSVGElement>(null!)
   const drawingAreaRef = useRef<HTMLDivElement>(null)
 
@@ -341,20 +346,25 @@ const DrawingComponentInner = ({
   )
 
   const addToActivityMutation = useMutation({
-    mutationFn: (activity: ActivityDto) => {
+    mutationFn: async (activity: ActivityDto) => {
       const data = serializeDrawing()
       if (!data) throw new Error('SVG not available')
 
-      return activitiesApi.addImage(activity.id, {
+      // Foreign activity: the drawing goes to the caller's own copy, never the original.
+      const target = isForeignItem(activity, user, isAdmin)
+        ? await activitiesApi.copy(activity.id)
+        : activity
+      await activitiesApi.addImage(target.id, {
         name: 'kresba.svg',
         data: data.stateJson,
         preview: data.svgString,
-        isThumbnail: !activity.activityMedium?.length,
+        isThumbnail: !target.activityMedium?.length,
       })
+      return target
     },
-    onSuccess: (_data, activity) => {
+    onSuccess: (target) => {
       setActivityModalOpen(false)
-      setSavedToActivity(activity.name)
+      setSavedToActivity(target.name)
       setTimeout(() => setSavedToActivity(null), 3000)
     },
   })
@@ -2564,7 +2574,15 @@ const DrawingComponentInner = ({
           setActivityModalOpen(false)
           setActivityModalDrawingData(undefined)
         }}
-        onSelect={(activity) => addToActivityMutation.mutate(activity)}
+        onSelect={(activity) =>
+          isForeignItem(activity, user, isAdmin)
+            ? confirm(
+                t('activities.foreignCopyConfirm'),
+                () => addToActivityMutation.mutate(activity),
+                t('activities.foreignCopyTitle')
+              )
+            : addToActivityMutation.mutate(activity)
+        }
         saving={addToActivityMutation.isPending}
         drawingData={activityModalDrawingData}
         onCreated={handleActivityCreated}

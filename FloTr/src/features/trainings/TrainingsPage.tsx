@@ -344,8 +344,9 @@ export function TrainingsPage() {
   if (isLoading) return <LoadingSpinner />
 
   // Server-computed (own / unclaimed / same-club author); the `??` keeps a stale cache workable.
+  // Any coach may open the editor; a non-author's save becomes their own copy (confirmed in the form).
   const canEdit = (t: TrainingDto) =>
-    t.canEdit ?? (isAdmin || (!!user && t.createdByUserId === user.id))
+    isCoach || (t.canEdit ?? (isAdmin || (!!user && t.createdByUserId === user.id)))
   const hasFilters =
     searchText ||
     selectedGoalIds.length > 0 ||

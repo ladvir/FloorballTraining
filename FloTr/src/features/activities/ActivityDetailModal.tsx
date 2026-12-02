@@ -73,7 +73,7 @@ export function ActivityDetailModal({
 }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { isAdmin, user } = useAuthStore()
+  const { isAdmin, isCoach, user } = useAuthStore()
 
   const { data: activity, isLoading } = useQuery({
     queryKey: ['activity', activityId],
@@ -101,7 +101,9 @@ export function ActivityDetailModal({
       ?.map((ag) => ag.ageGroup?.name ?? ag.ageGroup?.description)
       .filter(Boolean) ?? []
 
-  const canEdit = activity.canEdit ?? (isAdmin || activity.createdByUserId === user?.id)
+  // Any coach may open the editor; a non-author's save becomes their own copy (confirmed in the form).
+  const canEdit =
+    isCoach || (activity.canEdit ?? (isAdmin || activity.createdByUserId === user?.id))
 
   const envLabels: Record<string, string> = {
     Indoor: t('appointments.env.indoor'),

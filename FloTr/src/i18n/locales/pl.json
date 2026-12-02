@@ -977,7 +977,11 @@
     "detailOtherSkills": "Dodatkowe umiejętności",
     "detailCommentBefore": "Notatka przed treningiem",
     "detailCommentAfter": "Notatka po treningu",
-    "formCopy": "Kopiuj"
+    "formCopy": "Kopiuj",
+    "foreignCopyNotice": "Ten trening utworzyła inna osoba. Po zapisaniu zmiany zostaną zapisane jako Twoja nowa kopia – oryginał pozostanie bez zmian.",
+    "foreignCopyTitle": "Zapisać jako kopię?",
+    "foreignCopyConfirm": "Nie jesteś autorem tego treningu. Zmiany nie zostaną zapisane w oryginale, tylko powstanie z nich nowy trening, którego autorem będziesz Ty.\n\nCzy chcesz kontynuować i zapisać zmiany jako nową kopię?",
+    "savedAsCopy": "Zmiany zapisano jako Twoją kopię treningu."
   },
   "activities": {
     "title": "Aktywności",
@@ -1213,7 +1217,11 @@
     "copyFailed": "Kopiowanie aktywności nie powiodło się.",
     "newActivityBtn": "Nowa aktywność",
     "searchPlaceholderFull": "Szukaj (nazwa, opis, autor)…",
-    "cancelSelection": "Anuluj wybór"
+    "cancelSelection": "Anuluj wybór",
+    "foreignCopyNotice": "Tę aktywność utworzyła inna osoba. Po zapisaniu zmiany zostaną zapisane jako Twoja nowa kopia – oryginał pozostanie bez zmian.",
+    "foreignCopyTitle": "Zapisać jako kopię?",
+    "foreignCopyConfirm": "Nie jesteś autorem tej aktywności. Zmiany nie zostaną zapisane w oryginale, tylko powstanie z nich nowa aktywność, której autorem będziesz Ty.\n\nCzy chcesz kontynuować i zapisać zmiany jako nową kopię?",
+    "savedAsCopy": "Zmiany zapisano jako Twoją kopię aktywności."
   },
   "videos": {
     "title": "Filmy",

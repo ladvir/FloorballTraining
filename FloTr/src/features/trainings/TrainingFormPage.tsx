@@ -67,6 +67,8 @@ import { trainingsApi } from '../../api/trainings.api'
 import { activitiesApi } from '../../api/activities.api'
 import { tagsApi, teamsApi, ageGroupsApi, aiApi, playerSkillsApi } from '../../api/index'
 import { useAuthStore } from '../../store/authStore'
+import { useConfirm } from '../../store/confirmStore'
+import { isForeignItem } from '../../utils/foreignItem'
 import { useAiDraftStore } from '../../store/aiDraftStore'
 import { useActivitySelectionStore } from '../../store/activitySelectionStore'
 import { useLiveTrainingStore } from '../../store/liveTrainingStore'
@@ -877,6 +879,7 @@ export function TrainingFormPage() {
   const isEdit = !!id
   const navigate = useNavigate()
   const { user, isAdmin, isCoach } = useAuthStore()
+  const confirm = useConfirm()
   const startLive = useLiveTrainingStore((s) => s.start)
   const [downloadingPdf, setDownloadingPdf] = useState(false)
   const [showPdfOptions, setShowPdfOptions] = useState(false)
@@ -1144,6 +1147,10 @@ export function TrainingFormPage() {
     }
   }, [defaultTeam, isEdit, reset, aiDraft])
 
+  // Someone else's training (no direct edit right): a coach may still open and change it, but the
+  // result is saved as a NEW training owned by the caller (create instead of update).
+  const isForeign = isEdit && isForeignItem(existingTraining, user, isAdmin)
+
   const mutation = useMutation({
     mutationFn: (data: FormData) => {
       const findSkill = (skillId: number | null | undefined): SkillDto | undefined => {
@@ -1166,8 +1173,11 @@ export function TrainingFormPage() {
           : data.trainingAgeGroupIds
 
       const dto = {
-        id: isEdit ? Number(id) : 0,
-        name: data.name,
+        id: isEdit && !isForeign ? Number(id) : 0,
+        name:
+          isForeign && data.name.trim() === existingTraining?.name
+            ? `${data.name} - kopie`
+            : data.name,
         duration: Number(data.duration) || 0,
         trainingGoalSkill1: findSkill(data.trainingGoalSkill1Id),
         trainingGoalSkill2: findSkill(data.trainingGoalSkill2Id),
@@ -1175,7 +1185,7 @@ export function TrainingFormPage() {
         noSpecificGoal: data.noSpecificGoal ?? false,
         trainingTags: data.trainingTagIds.map((tagId) => ({ id: 0, tagId, tag: findTag(tagId) })),
         trainingParts: data.trainingParts.map((p, i) => ({
-          id: p.id > 0 ? p.id : 0,
+          id: p.id > 0 && !isForeign ? p.id : 0,
           name: p.name,
           description: p.description ?? '',
           duration: p.duration,
@@ -1186,7 +1196,7 @@ export function TrainingFormPage() {
             // Never silently drop a chosen activity: the server would save the group with no activity.
             if (g.activityId != null && !activity)
               throw new Error(t('trainings.formActivityMissing'))
-            return { id: g.id > 0 ? g.id : 0, activity }
+            return { id: g.id > 0 && !isForeign ? g.id : 0, activity }
           }) as TrainingGroupDto[],
         })) as TrainingPartDto[],
         personsMin: data.personsMin !== '' ? Number(data.personsMin) : undefined,
@@ -1195,7 +1205,7 @@ export function TrainingFormPage() {
         trainingAgeGroups: ageGroupIds.map((id) => ({ id, name: '', description: '' })),
         isIndividual: data.isIndividual ?? false,
       }
-      return isEdit ? trainingsApi.update(Number(id), dto) : trainingsApi.create(dto)
+      return isEdit && !isForeign ? trainingsApi.update(Number(id), dto) : trainingsApi.create(dto)
     },
     onSuccess: (saved) => {
       queryClient.invalidateQueries({ queryKey: ['trainings'] })
@@ -1208,7 +1218,7 @@ export function TrainingFormPage() {
       requestAnimationFrame(() => {
         formReady.current = true
       })
-      toast.success(t('trainings.formSaved'))
+      toast.success(isForeign ? t('trainings.savedAsCopy') : t('trainings.formSaved'))
       // Re-run the similarity check against the just-saved state.
       // In create mode `isEdit`/`id` haven't updated yet, so pass the server-assigned id
       // explicitly to ensure the training is excluded from its own match list.
@@ -1216,7 +1226,7 @@ export function TrainingFormPage() {
       runSimilarityCheck(savedId)
       // After a *create*, move into the edit route for the new training so a page refresh
       // (or shared URL) lands on the saved training, not a blank "new training" form.
-      if (!isEdit && savedId != null) {
+      if ((!isEdit || isForeign) && savedId != null) {
         navigate(`/trainings/${savedId}/edit`, { replace: true })
       }
     },
@@ -1287,6 +1297,16 @@ export function TrainingFormPage() {
     },
   })
 
+  // Not the author: nothing is saved unless the user confirms it becomes their own copy.
+  const saveGuarded = useCallback(
+    (data: FormData, proceed: () => void = () => mutation.mutate(data)) => {
+      if (isForeign)
+        confirm(t('trainings.foreignCopyConfirm'), proceed, t('trainings.foreignCopyTitle'))
+      else proceed()
+    },
+    [isForeign, confirm, t, mutation]
+  )
+
   const copyMutation = useMutation({
     mutationFn: async () => {
       if (!existingTraining) throw new Error(t('trainings.trainingNotLoaded'))
@@ -1328,9 +1348,9 @@ export function TrainingFormPage() {
     })
     setFillDefaults(null)
     handleSubmit((data) => {
-      mutation.mutate(data)
+      saveGuarded(data)
     })()
-  }, [fillDefaults, setValue, handleSubmit, mutation])
+  }, [fillDefaults, setValue, handleSubmit, saveGuarded])
 
   // Drawing flow handlers
   const handleStartDrawActivity = useCallback((partIndex: number, groupIndex: number) => {
@@ -1836,13 +1856,7 @@ export function TrainingFormPage() {
   if (isEdit && loadingTraining) return <LoadingSpinner />
 
   // Admin, the author, or (per server) a coach from the author's club can edit
-  if (
-    isEdit &&
-    existingTraining &&
-    existingTraining.canEdit !== true &&
-    !isAdmin &&
-    existingTraining.createdByUserId !== user?.id
-  ) {
+  if (isForeign && !isCoach) {
     return (
       <div className="text-center py-12">
         <p className="text-gray-500">{t('trainings.formPermissions')}</p>
@@ -1995,7 +2009,7 @@ export function TrainingFormPage() {
                   {t('liveTraining.start')}
                 </Button>
               )}
-              {isAdmin && (
+              {isAdmin && !isForeign && (
                 <Button
                   type="button"
                   variant="outline"
@@ -2084,14 +2098,22 @@ export function TrainingFormPage() {
         />
       )}
 
+      {isForeign && (
+        <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+          {t('trainings.foreignCopyNotice')}
+        </p>
+      )}
+
       <form
         id="training-form"
         onSubmit={handleSubmit((data) => {
-          if (tierAMatches.length > 0) {
-            setPendingSaveData(data)
-            return
-          }
-          mutation.mutate(data)
+          saveGuarded(data, () => {
+            if (tierAMatches.length > 0) {
+              setPendingSaveData(data)
+              return
+            }
+            mutation.mutate(data)
+          })
         })}
         className="space-y-6"
       >
@@ -2535,9 +2557,23 @@ export function TrainingFormPage() {
       <ActivityEditModal
         activityId={editActivityId}
         onClose={() => setEditActivityId(null)}
-        onSaved={() => {
+        onSaved={async (savedId) => {
+          const editedId = editActivityId
           setEditActivityId(null)
-          queryClient.refetchQueries({ queryKey: ['activities'] })
+          const refetch = queryClient.refetchQueries({ queryKey: ['activities'] })
+          if (editedId != null && savedId !== editedId) {
+            // A foreign activity was saved as the caller's own copy: point this training at the copy.
+            toast.success(t('activities.savedAsCopy'))
+            await refetch
+            getValues('trainingParts').forEach((p, pi) =>
+              (p.trainingGroups ?? []).forEach((g, gi) => {
+                if (g.activityId === editedId)
+                  setValue(`trainingParts.${pi}.trainingGroups.${gi}.activityId`, savedId, {
+                    shouldDirty: true,
+                  })
+              })
+            )
+          }
           if (autoGoals) {
             // Delay to let activities refetch, then recalculate goals
             setTimeout(() => applyGoals(computeTopGoals()), 500)

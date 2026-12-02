@@ -11,6 +11,9 @@ import { Input } from '../../components/ui/Input'
 import { Card, CardContent } from '../../components/ui/Card'
 import { LoadingSpinner } from '../../components/shared/LoadingSpinner'
 import { activitiesApi } from '../../api/activities.api'
+import { useAuthStore } from '../../store/authStore'
+import { useConfirm } from '../../store/confirmStore'
+import { isForeignItem } from '../../utils/foreignItem'
 import { tagsApi, ageGroupsApi, equipmentApi } from '../../api/index'
 import type {
   ActivityTagDto,
@@ -44,12 +47,15 @@ type FormData = z.infer<typeof schema>
 interface Props {
   activityId: number | null
   onClose: () => void
-  onSaved: () => void
+  /** `savedId` differs from `activityId` when a foreign activity was saved as the caller's own copy. */
+  onSaved: (savedId: number) => void
 }
 
 export function ActivityEditModal({ activityId, onClose, onSaved }: Props) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
+  const { isAdmin, user } = useAuthStore()
+  const confirm = useConfirm()
   const [saveError, setSaveError] = useState<string | null>(null)
   const [newEquipmentName, setNewEquipmentName] = useState('')
   const [savingEquipment, setSavingEquipment] = useState(false)
@@ -171,8 +177,12 @@ export function ActivityEditModal({ activityId, onClose, onSaved }: Props) {
     }
   }
 
+  // Someone else's activity: changes are saved as a NEW activity owned by the caller (copy first,
+  // then apply the edits) – same rule as ActivityFormPage.
+  const isForeign = isForeignItem(activity, user, isAdmin)
+
   const mutation = useMutation({
-    mutationFn: (data: FormData) => {
+    mutationFn: async (data: FormData) => {
       const tagDtos: ActivityTagDto[] = data.activityTagIds.map((tagId) => {
         const tag = allTags?.find((t) => t.id === tagId)
         return { id: 0, tagId, tag }
@@ -190,8 +200,9 @@ export function ActivityEditModal({ activityId, onClose, onSaved }: Props) {
         const equipment = allEquipment?.find((e) => e.id === eqId)
         return { id: 0, equipmentId: eqId, equipment }
       })
-      return activitiesApi.update(activityId!, {
-        id: activityId!,
+      const targetId = isForeign ? (await activitiesApi.copy(activityId!)).id : activityId!
+      await activitiesApi.update(targetId, {
+        id: targetId,
         name: data.name,
         description: data.description,
         durationMin: data.durationMin,
@@ -201,12 +212,13 @@ export function ActivityEditModal({ activityId, onClose, onSaved }: Props) {
         activityTags: tagDtos,
         activityAgeGroups: ageGroupDtos,
         activityEquipments: equipmentDtos,
-      }) as Promise<unknown>
+      })
+      return targetId
     },
-    onSuccess: () => {
+    onSuccess: (savedId) => {
       queryClient.invalidateQueries({ queryKey: ['activities'] })
       queryClient.invalidateQueries({ queryKey: ['activity', activityId] })
-      onSaved()
+      onSaved(savedId)
     },
     onError: (err: unknown) => {
       const msg =
@@ -233,7 +245,14 @@ export function ActivityEditModal({ activityId, onClose, onSaved }: Props) {
         <form
           onSubmit={handleSubmit((data) => {
             setSaveError(null)
-            mutation.mutate(data)
+            // Not the author: nothing is saved unless the user confirms it becomes their own copy.
+            if (isForeign)
+              confirm(
+                t('activities.foreignCopyConfirm'),
+                () => mutation.mutate(data),
+                t('activities.foreignCopyTitle')
+              )
+            else mutation.mutate(data)
           })}
           className="space-y-4"
         >

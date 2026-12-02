@@ -976,7 +976,11 @@
     "detailOtherSkills": "Dodatečné dovednosti",
     "detailCommentBefore": "Poznámka před tréninkem",
     "detailCommentAfter": "Poznámka po tréninku",
-    "formCopy": "Kopírovat"
+    "formCopy": "Kopírovat",
+    "foreignCopyNotice": "Tento trénink vytvořil někdo jiný. Úpravy se po uložení vytvoří jako vaše nová kopie – původní trénink zůstane beze změny.",
+    "foreignCopyTitle": "Uložit jako kopii?",
+    "foreignCopyConfirm": "Nejste autorem tohoto tréninku. Změny se neuloží do původního tréninku, ale vytvoří se z nich nový trénink, jehož autorem budete vy.\n\nChcete pokračovat a uložit změny jako novou kopii?",
+    "savedAsCopy": "Změny uloženy jako vaše kopie tréninku."
   },
   "activities": {
     "title": "Aktivity",
@@ -1212,7 +1216,11 @@
     "copyFailed": "Kopírování aktivity se nezdařilo.",
     "newActivityBtn": "Nová aktivita",
     "searchPlaceholderFull": "Hledat (název, popis, autor)…",
-    "cancelSelection": "Zrušit výběr"
+    "cancelSelection": "Zrušit výběr",
+    "foreignCopyNotice": "Tuto aktivitu vytvořil někdo jiný. Úpravy se po uložení vytvoří jako vaše nová kopie – původní aktivita zůstane beze změny.",
+    "foreignCopyTitle": "Uložit jako kopii?",
+    "foreignCopyConfirm": "Nejste autorem této aktivity. Změny se neuloží do původní aktivity, ale vytvoří se z nich nová aktivita, jejímž autorem budete vy.\n\nChcete pokračovat a uložit změny jako novou kopii?",
+    "savedAsCopy": "Změny uloženy jako vaše kopie aktivity."
   },
   "videos": {
     "title": "Videa",

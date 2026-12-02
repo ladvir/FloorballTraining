@@ -973,7 +973,11 @@
     "detailOtherSkills": "Additional skills",
     "detailCommentBefore": "Note before training",
     "detailCommentAfter": "Note after training",
-    "formCopy": "Copy"
+    "formCopy": "Copy",
+    "foreignCopyNotice": "This training was created by someone else. When you save, your changes are stored as a new copy of your own – the original stays unchanged.",
+    "foreignCopyTitle": "Save as a copy?",
+    "foreignCopyConfirm": "You are not the author of this training. Your changes will not be saved to the original; a new training authored by you will be created from them.\n\nDo you want to continue and save the changes as a new copy?",
+    "savedAsCopy": "Changes saved as your own copy of the training."
   },
   "activities": {
     "title": "Activities",
@@ -1209,7 +1213,11 @@
     "copyFailed": "Copying the activity failed.",
     "newActivityBtn": "New activity",
     "searchPlaceholderFull": "Search (name, description, author)…",
-    "cancelSelection": "Cancel selection"
+    "cancelSelection": "Cancel selection",
+    "foreignCopyNotice": "This activity was created by someone else. When you save, your changes are stored as a new copy of your own – the original stays unchanged.",
+    "foreignCopyTitle": "Save as a copy?",
+    "foreignCopyConfirm": "You are not the author of this activity. Your changes will not be saved to the original; a new activity authored by you will be created from them.\n\nDo you want to continue and save the changes as a new copy?",
+    "savedAsCopy": "Changes saved as your own copy of the activity."
   },
   "videos": {
     "title": "Videos",

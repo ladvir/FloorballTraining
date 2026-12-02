@@ -40,6 +40,8 @@ import { VideosSection } from '../../components/shared/VideosSection'
 import { activitiesApi } from '../../api/activities.api'
 import { tagsApi, ageGroupsApi, equipmentApi, playerSkillsApi } from '../../api/index'
 import { useAuthStore } from '../../store/authStore'
+import { useConfirm } from '../../store/confirmStore'
+import { isForeignItem } from '../../utils/foreignItem'
 import { useAiActivityStore } from '../../store/aiActivityStore'
 import { useActivitySelectionStore } from '../../store/activitySelectionStore'
 import { useUnsavedChangesGuard } from '../../hooks/useUnsavedChangesGuard'
@@ -549,7 +551,8 @@ export function ActivityFormPage() {
   const navigate = useNavigate()
   const copyMutation = useCopyActivity()
   const queryClient = useQueryClient()
-  const { isAdmin, user } = useAuthStore()
+  const { isAdmin, isCoach, user } = useAuthStore()
+  const confirm = useConfirm()
   const { selectedActivities, addActivity } = useActivitySelectionStore()
 
   const [selectionMessage, setSelectionMessage] = useState<string | null>(null)
@@ -770,8 +773,12 @@ export function ActivityFormPage() {
     }
   }
 
+  // Someone else's activity (no direct edit right): a coach may still open and change it, but
+  // the result is saved as a NEW activity owned by the caller (copy first, then apply the edits).
+  const isForeign = isEdit && isForeignItem(existingActivity, user, isAdmin)
+
   const mutation = useMutation({
-    mutationFn: (data: FormData) => {
+    mutationFn: async (data: FormData) => {
       const tagDtos: ActivityTagDto[] = data.activityTagIds.map((tagId) => {
         const tag = allTags?.find((x) => x.id === tagId)
         return { id: 0, tagId, tag }
@@ -806,6 +813,12 @@ export function ActivityFormPage() {
         activityEquipments: equipmentDtos,
         activitySkills: skillDtos,
       }
+      if (isForeign) {
+        const copy = await activitiesApi.copy(Number(id))
+        const name = data.name === existingActivity?.name ? copy.name : data.name
+        await activitiesApi.update(copy.id, { ...dto, id: copy.id, name })
+        return { id: copy.id } as unknown
+      }
       return (
         isEdit ? activitiesApi.update(Number(id), dto) : activitiesApi.create(dto)
       ) as Promise<unknown>
@@ -813,6 +826,13 @@ export function ActivityFormPage() {
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ['activities'] })
       unsavedGuard.markClean()
+
+      if (isForeign) {
+        toast.success(t('activities.savedAsCopy'))
+        const copyId = (result as { id?: number } | undefined)?.id
+        navigate(copyId ? `/activities/${copyId}/edit` : '/activities', { replace: true })
+        return
+      }
 
       // Create mode: switch to edit mode of the freshly created activity. Otherwise the
       // form stays in create mode and a second "Uložit" click creates a duplicate.
@@ -874,13 +894,7 @@ export function ActivityFormPage() {
   if (isEdit && loadingActivity) return <LoadingSpinner />
 
   // Admin, the author, or (per server) a coach of the author's team can edit
-  if (
-    isEdit &&
-    existingActivity &&
-    existingActivity.canEdit !== true &&
-    !isAdmin &&
-    existingActivity.createdByUserId !== user?.id
-  ) {
+  if (isForeign && !isCoach) {
     return (
       <div className="text-center py-12">
         <p className="text-gray-500">{t('activities.formPermissions')}</p>
@@ -945,6 +959,12 @@ export function ActivityFormPage() {
           </div>
         </div>
 
+        {isForeign && (
+          <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            {t('activities.foreignCopyNotice')}
+          </p>
+        )}
+
         {/* Actions row — wraps within page width */}
         <div className="flex flex-wrap items-center justify-end gap-2">
           {isEdit && (
@@ -994,7 +1014,7 @@ export function ActivityFormPage() {
                   PDF
                 </Button>
               </HideForGuest>
-              {isAdmin && (
+              {isAdmin && !isForeign && (
                 <Button
                   type="button"
                   variant="outline"
@@ -1073,7 +1093,14 @@ export function ActivityFormPage() {
       <form
         id="activity-form"
         onSubmit={handleSubmit((data: FormData) => {
-          mutation.mutate(data)
+          // Not the author: nothing is saved unless the user confirms it becomes their own copy.
+          if (isForeign)
+            confirm(
+              t('activities.foreignCopyConfirm'),
+              () => mutation.mutate(data),
+              t('activities.foreignCopyTitle')
+            )
+          else mutation.mutate(data)
         })}
         className="space-y-6"
       >
@@ -1319,7 +1346,7 @@ export function ActivityFormPage() {
         </Card>
 
         {/* Images — at the end */}
-        {isEdit ? (
+        {isForeign ? null : isEdit ? (
           <ImagesSection
             activityId={Number(id)}
             initialImages={existingActivity?.activityMedium ?? []}

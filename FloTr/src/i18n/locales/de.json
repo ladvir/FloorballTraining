@@ -973,7 +973,11 @@
     "detailOtherSkills": "Weitere Fähigkeiten",
     "detailCommentBefore": "Notiz vor dem Training",
     "detailCommentAfter": "Notiz nach dem Training",
-    "formCopy": "Kopieren"
+    "formCopy": "Kopieren",
+    "foreignCopyNotice": "Dieses Training wurde von jemand anderem erstellt. Beim Speichern werden Ihre Änderungen als neue eigene Kopie abgelegt – das Original bleibt unverändert.",
+    "foreignCopyTitle": "Als Kopie speichern?",
+    "foreignCopyConfirm": "Sie sind nicht der Autor dieses Trainings. Ihre Änderungen werden nicht im Original gespeichert, sondern es wird daraus ein neues Training mit Ihnen als Autor erstellt.\n\nMöchten Sie fortfahren und die Änderungen als neue Kopie speichern?",
+    "savedAsCopy": "Änderungen als Ihre eigene Kopie des Trainings gespeichert."
   },
   "activities": {
     "title": "Aktivitäten",
@@ -1209,7 +1213,11 @@
     "copyFailed": "Das Kopieren der Aktivität ist fehlgeschlagen.",
     "newActivityBtn": "Neue Aktivität",
     "searchPlaceholderFull": "Suchen (Name, Beschreibung, Autor)…",
-    "cancelSelection": "Auswahl abbrechen"
+    "cancelSelection": "Auswahl abbrechen",
+    "foreignCopyNotice": "Diese Aktivität wurde von jemand anderem erstellt. Beim Speichern werden Ihre Änderungen als neue eigene Kopie abgelegt – das Original bleibt unverändert.",
+    "foreignCopyTitle": "Als Kopie speichern?",
+    "foreignCopyConfirm": "Sie sind nicht der Autor dieser Aktivität. Ihre Änderungen werden nicht in der Original-Aktivität gespeichert, sondern es wird daraus eine neue Aktivität mit Ihnen als Autor erstellt.\n\nMöchten Sie fortfahren und die Änderungen als neue Kopie speichern?",
+    "savedAsCopy": "Änderungen als Ihre eigene Kopie der Aktivität gespeichert."
   },
   "videos": {
     "title": "Videos",
